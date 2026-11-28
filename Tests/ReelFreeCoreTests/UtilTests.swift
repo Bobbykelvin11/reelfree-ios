@@ -33,6 +33,8 @@ final class UtilTests: XCTestCase {
         XCTAssertTrue(ContentFilter.isBlocked(title: "Diary of a Nudist"))
         XCTAssertTrue(ContentFilter.isBlocked(title: "Fun", subjects: ["Nudie Cutie"]))
         XCTAssertTrue(ContentFilter.isBlocked(title: "Fun", subjects: ["sexploitation"]))
+        XCTAssertTrue(ContentFilter.isBlocked(title: "The Naked Witch"))
+        XCTAssertTrue(ContentFilter.isBlocked(title: "Les Mille et Une Perversions de Felicia"))
         XCTAssertFalse(ContentFilter.isBlocked(title: "His Girl Friday", subjects: ["romance", "comedy"]))
         XCTAssertFalse(ContentFilter.isBlocked(title: "The Naked City", subjects: ["film noir"]))
         XCTAssertFalse(ContentFilter.isBlocked(title: "Essex Boys", subjects: ["crime"]))

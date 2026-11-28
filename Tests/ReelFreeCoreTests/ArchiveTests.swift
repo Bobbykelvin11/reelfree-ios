@@ -72,7 +72,8 @@ final class ArchiveTests: XCTestCase {
     func testSearchQueryAndURL() throws {
         let q = try XCTUnwrap(Archive.searchQuery("night of the Living (dead)"))
         XCTAssertTrue(q.contains("title:(night AND of AND the AND Living AND dead*)"), q)
-        XCTAssertTrue(q.contains("licenseurl:[* TO *]"), "only declared public-domain / CC items")
+        XCTAssertTrue(q.contains("licenseurl:*publicdomain*"), "only items marked public domain (or verified open movies)")
+        XCTAssertFalse(q.contains("licenseurl:[* TO *]"))
         XCTAssertNil(Archive.searchQuery("  !!  "))
         let url = try XCTUnwrap(Archive.searchURL(query: q, rows: 5))
         XCTAssertTrue(url.absoluteString.hasPrefix("https://archive.org/advancedsearch.php?"))
@@ -82,13 +83,28 @@ final class ArchiveTests: XCTestCase {
         XCTAssertTrue(Archive.homeRows.allSatisfy { Archive.rowQuery($0.query).contains("format:(") })
     }
 
+    func testLicenseGate() {
+        XCTAssertTrue(Archive.isAcceptable(license: "http://creativecommons.org/licenses/publicdomain/", year: 1959, id: "x"))
+        XCTAssertTrue(Archive.isAcceptable(license: "https://creativecommons.org/publicdomain/mark/1.0/", year: nil, id: "x"))
+        XCTAssertFalse(Archive.isAcceptable(license: "https://creativecommons.org/licenses/by-nc-nd/4.0/", year: 1973, id: "the.-wicker.-man.-1973"),
+                       "generic CC tags are not trusted: they are commonly put on ripped studio films")
+        XCTAssertFalse(Archive.isAcceptable(license: "http://creativecommons.org/licenses/publicdomain/", year: 2025, id: "recent-rip"))
+        XCTAssertFalse(Archive.isAcceptable(license: nil, year: 1950, id: "x"))
+        XCTAssertTrue(Archive.isAcceptable(license: "http://creativecommons.org/licenses/by/3.0/", year: 2008, id: "Sintel"))
+    }
+
+    func testParseSearchDropsUntrustedLicenses() {
+        let json = #"{"response":{"docs":[{"identifier":"a","title":"Good Old Film","year":"1950","licenseurl":"http://creativecommons.org/licenses/publicdomain/"},{"identifier":"b","title":"Fake CC Rip","year":"1973","licenseurl":"https://creativecommons.org/licenses/by-nc-nd/4.0/"},{"identifier":"c","title":"New Rip","year":"2025","licenseurl":"http://creativecommons.org/licenses/publicdomain/"},{"identifier":"d","title":"Les Mille Et Une Perversions","year":"1975","licenseurl":"http://creativecommons.org/licenses/publicdomain/"}]}}"#
+        XCTAssertEqual(Archive.parseSearch(Data(json.utf8)).map { $0.id }, ["a"])
+    }
+
     func testBlockedTitleHasNoDetail() {
         let json = #"{"metadata":{"title":"Naughty Nudist Camp","subject":["nudist"]},"files":[{"name":"a.mp4","format":"h.264","length":"100"}]}"#
         XCTAssertNil(Archive.parseMetadata(Data(json.utf8), id: "x"))
     }
 
     func testMetadataWithoutPlayableFilesIsNotPlayable() throws {
-        let json = #"{"metadata":{"title":"Dark film"},"files":[{"name":"a.ogv","format":"Ogg Video"},{"name":"a.mkv","format":"Matroska"}]}"#
+        let json = #"{"metadata":{"title":"Dark film","licenseurl":"http://creativecommons.org/licenses/publicdomain/"},"files":[{"name":"a.ogv","format":"Ogg Video"},{"name":"a.mkv","format":"Matroska"}]}"#
         let d = try XCTUnwrap(Archive.parseMetadata(Data(json.utf8), id: "x"))
         XCTAssertFalse(d.isPlayable)
         XCTAssertTrue(d.episodes.isEmpty)

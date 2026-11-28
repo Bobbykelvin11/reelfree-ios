@@ -124,8 +124,8 @@ public enum ByteSize {
 
 public enum ContentFilter {
     static let blockedSubjectWords = ["nudity", "nudie", "nudist", "sexploitation", "sexploit", "erotic", "erotica", "adult", "porn",
-                                      "xxx", "softcore", "hardcore", "striptease", "stripper", "stripping", "sex"]
-    static let titlePattern = "(?i)\\b(porn\\w*|xxx|erotic\\w*|sexploit\\w*|nudist\\w*|nudie\\w*|striptease|stripper\\w*|hardcore|sex)\\b"
+                                      "xxx", "softcore", "hardcore", "striptease", "stripper", "stripping", "sex", "perversion", "nympho", "orgy"]
+    static let titlePattern = "(?i)\\b(porn\\w*|xxx|erotic\\w*|sexploit\\w*|nudist\\w*|nudie\\w*|striptease|stripper\\w*|hardcore|sex|perversions?|nympho\\w*|orgy|orgies|naked(?! (city|spur|prey|jungle|kiss|gun)))\\b"
 
     public static func isBlocked(title: String, subjects: [String] = []) -> Bool {
         if title.range(of: titlePattern, options: .regularExpression) != nil { return true }

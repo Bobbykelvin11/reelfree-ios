@@ -7,8 +7,23 @@ import FoundationNetworking
 public enum Archive {
     public static let host = "https://archive.org"
 
-    /// Only items that (a) have an iOS-playable MP4 derivative, (b) declare a public-domain / Creative Commons license on the Archive, (c) are general-audience.
-    static let playable = "mediatype:movies AND format:(\"h.264\" OR \"MPEG4\" OR \"512Kb MPEG4\" OR \"h.264 IA\" OR \"h.264 HD\") AND licenseurl:[* TO *] AND -collection:nsfw"
+    /// Hand-verified open-licensed movies (Blender Foundation open movies, Nina Paley's CC0 film): their license is credible, so they are
+    /// allowed even though they are not marked public domain / are recent.
+    public static let openMovieIDs = ["BigBuckBunny_124", "Sintel", "ElephantsDream", "Sita_Sings_the_Blues"]
+
+    /// Only items that (a) have an iOS-playable MP4 derivative, (b) are marked PUBLIC DOMAIN on the Archive (or are a verified open movie;
+    /// "CC BY-NC-ND" tags on the Archive are frequently put on ripped studio films, so generic CC tags are NOT trusted), (c) are general-audience.
+    static let playable = "mediatype:movies AND format:(\"h.264\" OR \"MPEG4\" OR \"512Kb MPEG4\" OR \"h.264 IA\" OR \"h.264 HD\") AND (licenseurl:*publicdomain* OR identifier:(\(openMovieIDs.joined(separator: " OR ")))) AND -collection:nsfw"
+
+    /// Client-side re-check of the Archive's declared license. Public-domain marks on anything made after 1995 are not believed
+    /// (unlicensed recent films carry them), unless the item is on the verified open-movie list.
+    public static func isAcceptable(license: String?, year: Int?, id: String) -> Bool {
+        if openMovieIDs.contains(id) { return true }
+        guard let l = license?.lowercased(), l.contains("publicdomain") else { return false }
+        if let y = year, y >= 1996 { return false }
+        return true
+    }
+
     static let hideAdult = "-subject:(sexploitation OR nudie OR nudity OR nudist OR erotic OR porn OR xxx OR softcore OR stripping)"
     /// The movie / TV / animation collections the app searches.
     static let searchCollections = "collection:(feature_films OR moviesandfilms OR SciFi_Horror OR classic_tv OR animationandcartoons OR silent_films OR Film_Noir OR classic_cartoons OR prelinger OR opensource_movies)"
@@ -22,6 +37,7 @@ public enum Archive {
 
     /// Home rows (title, collection query, sort).
     public static let homeRows: [Row] = [
+        Row(id: "openmovies", title: "Open-licensed movies", query: "identifier:(\(openMovieIDs.joined(separator: " OR ")))", sort: "downloads desc"),
         Row(id: "trending", title: "Trending classics", query: "collection:feature_films", sort: "week desc"),
         Row(id: "horror", title: "Horror", query: "collection:SciFi_Horror AND subject:horror", sort: "downloads desc"),
         Row(id: "scifi", title: "Sci-Fi", query: "collection:SciFi_Horror AND subject:(\"sci-fi\" OR \"science fiction\" OR scifi)", sort: "downloads desc"),
@@ -63,7 +79,7 @@ public enum Archive {
         var items = [URLQueryItem(name: "q", value: query), URLQueryItem(name: "rows", value: String(rows)),
                      URLQueryItem(name: "page", value: String(page)), URLQueryItem(name: "output", value: "json"),
                      URLQueryItem(name: "sort[]", value: sort)]
-        for f in ["identifier", "title", "year", "downloads", "runtime", "genre", "subject"] { items.append(URLQueryItem(name: "fl[]", value: f)) }
+        for f in ["identifier", "title", "year", "downloads", "runtime", "genre", "subject", "licenseurl"] { items.append(URLQueryItem(name: "fl[]", value: f)) }
         c?.queryItems = items
         // URLComponents leaves "+" and "&" in values unencoded in some versions; force-encode.
         if let q = c?.percentEncodedQuery { c?.percentEncodedQuery = q.replacingOccurrences(of: "+", with: "%2B") }
@@ -92,6 +108,7 @@ public enum Archive {
             guard let id = J.str(d["identifier"]), let title = J.str(d["title"]), !seen.contains(id) else { continue }
             let subjects = J.strs(d["subject"])
             if ContentFilter.isBlocked(title: title, subjects: subjects) { continue }
+            if !isAcceptable(license: J.str(d["licenseurl"]), year: year(from: d["year"]), id: id) { continue }
             seen.insert(id)
             var genres: [String] = []
             if let g = J.str(d["genre"]) { genres = g.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) } }
@@ -144,6 +161,7 @@ public enum Archive {
         let title = TextUtil.plain(fromHTML: J.str(md["title"]) ?? id)
         let subjects = J.strs(md["subject"])
         if ContentFilter.isBlocked(title: title, subjects: subjects) { return nil }
+        if !isAcceptable(license: J.str(md["licenseurl"]), year: year(from: md["year"] ?? md["date"]), id: id) { return nil }
 
         var files: [MediaFile] = []
         for f in rawFiles {
