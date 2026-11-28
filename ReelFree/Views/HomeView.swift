@@ -40,7 +40,7 @@ struct HomeView: View {
                             }
                         }
                     }
-                    Text("Free to watch: public-domain and Creative Commons films from the Internet Archive and NASA. For new releases, see the Free TV tab.")
+                    Text("Free to watch: public-domain and open-licensed films from the Internet Archive and NASA. For new releases, see the Free TV tab.")
                         .font(.caption).foregroundColor(Theme.secondary).padding(.horizontal, 16).padding(.bottom, 24)
                 }
             }

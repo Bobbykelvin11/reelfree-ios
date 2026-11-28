@@ -58,7 +58,7 @@ struct SearchView: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(text: "Try searching for")
             FlowLayoutChips(items: suggestions) { s in query = s; runSearch(immediately: true) }
-            Text("Searches thousands of free public-domain and Creative Commons films and shows. Use the Free TV tab for Tubi, Pluto TV, Plex and more.")
+            Text("Searches thousands of free public-domain and open-licensed films and shows. Use the Free TV tab for Tubi, Pluto TV, Plex and more.")
                 .font(.footnote).foregroundColor(Theme.secondary).padding(.horizontal, 16)
         }
     }
