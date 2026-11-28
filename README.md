@@ -4,7 +4,7 @@ A free movie & TV app for iPhone with a Netflix/MovieBox feel — built **only o
 
 | Source | What you get | How |
 |---|---|---|
-| **Internet Archive** | Thousands of public-domain and Creative Commons films, classic TV, cartoons, silent films | `advancedsearch` + `metadata` APIs; MP4 (h.264) streams in AVPlayer; offline download over a background `URLSession`. Only items with a declared public-domain / CC license are listed. |
+| **Internet Archive** | Thousands of public-domain and Creative Commons films, classic TV, cartoons, silent films | `advancedsearch` + `metadata` APIs; MP4 (h.264) streams in AVPlayer; offline download over a background `URLSession`. Only items the Archive marks **public domain** (plus a short hand-verified list of open movies: Big Buck Bunny, Sintel, Elephants Dream, Sita Sings the Blues) are listed; generic CC tags and post-1995 "public domain" claims are ignored because they are often put on ripped films. |
 | **NASA** | Public-domain space video (Apollo, documentaries) | `images-api.nasa.gov` (no key) |
 | **Free ad-supported services** | Tubi, Pluto TV, Plex, The Roku Channel, YouTube Free Movies, JustWatch, Kanopy / Hoopla (library card) | Search links / deep links that open the service's own app or site |
 | **Your Jellyfin server** | Your own media | Jellyfin REST API (optional) |

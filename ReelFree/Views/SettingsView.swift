@@ -41,7 +41,7 @@ struct SettingsView: View {
                 Button("Clear watch history") { confirmClear = true }.foregroundColor(.red)
             }
             Section(header: Text("About")) {
-                Text("ReelFree streams and downloads free, legal video: public-domain and Creative Commons films and shows from the Internet Archive (only titles with a declared public-domain or Creative Commons license), NASA's public-domain video library, and your own Jellyfin server. For mainstream titles it links to free ad-supported services such as Tubi, Pluto TV and Plex, which open in their own apps.")
+                Text("ReelFree streams and downloads free, legal video: public-domain and Creative Commons films and shows from the Internet Archive (only titles the Archive marks public domain, plus a few verified open movies), NASA's public-domain video library, and your own Jellyfin server. For mainstream titles it links to free ad-supported services such as Tubi, Pluto TV and Plex, which open in their own apps.")
                     .font(.footnote).foregroundColor(.secondary)
                 HStack { Text("Version"); Spacer(); Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0").foregroundColor(.secondary) }
             }
